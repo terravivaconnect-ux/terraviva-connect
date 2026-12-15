@@ -24,7 +24,7 @@ function Inner({ me }) {
   const load = async () => {
     const { data } = await supabase.from('profiles').select('*').eq('username', username).maybeSingle();
     if (!data) { setNf(true); return; } setP(data);
-    const { data: ps } = await supabase.from('posts').select(POST_SELECT).eq('author_id', data.id).eq('is_removed', false).order('created_at', { ascending: false }).limit(20); setPosts(ps || []);
+    const { data: ps } = await supabase.from('posts').select(POST_SELECT).eq('author_id', data.id).eq('is_removed', false).is('community_id', null).order('created_at', { ascending: false }).limit(20); setPosts(ps || []);
     const { data: its } = await supabase.from('profile_items').select('*, skill_endorsements(endorser_id)').eq('user_id', data.id).order('start_year', { ascending: false }); setItems(its || []);
     const { data: rc } = await supabase.from('recommendations').select('*, author:profiles!recommendations_author_id_fkey(username,first_name,last_name,avatar_url)').eq('recipient_id', data.id).order('created_at', { ascending: false }); setRecs(rc || []);
     const [f, c, b, fc, fg] = await Promise.all([
