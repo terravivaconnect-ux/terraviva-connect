@@ -63,6 +63,7 @@ export default function PostCard({ post, me, onChange, savedInit = false }) {
     setShareOpen(true);
   };
   const repost = async () => {
+    if (post.community_id) return;
     const c = prompt(t("Add your thoughts (optional):")); if (c === null) return;
     const { error } = await supabase.from('posts').insert({ author_id: me.id, body: c.trim() || '🔁 Reposted', repost_of: post.repost_of || post.id });
     if (error) alert(error.message); else onChange?.();
@@ -116,7 +117,7 @@ export default function PostCard({ post, me, onChange, savedInit = false }) {
           <button type="button" className="link" onClick={() => setPicker(!picker)}>▾</button>
         </div>
         <button className="link" onClick={toggle}>{t("💬 Comment")}</button>
-        <button className="link" onClick={repost}>{t("🔁 Repost")}</button>
+        {!post.community_id && <button className="link" onClick={repost}>{t("🔁 Repost")}</button>}
         <button className="link" onClick={share}>{t("🔗 Share")}</button>
         <button className="link" onClick={save}>{saved ? t("🔖 Saved") : t("🔖 Save")}</button>
         {post.author_id === me.id ? <><button className="link" onClick={() => setEditing(true)}>{t("✏️ Edit")}</button><button className="link" onClick={del}>{t("🗑 Delete")}</button></>
