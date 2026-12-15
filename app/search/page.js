@@ -19,7 +19,7 @@ function Inner({ me }) {
     if (country) pq = pq.ilike('country', `%${country}%`);
     const [p, c, po] = await Promise.all([pq,
       supabase.from('communities').select('*').or(`name.ilike.%${plain}%,description.ilike.%${plain}%`).limit(10),
-      supabase.from('posts').select(POST_SELECT).ilike('body', `%${t}%`).eq('is_removed', false).order('created_at', { ascending: false }).limit(15)]);
+      supabase.from('posts').select(POST_SELECT).ilike('body', `%${t}%`).eq('is_removed', false).is('community_id', null).order('created_at', { ascending: false }).limit(15)]);
     setR({ p: p.data || [], c: c.data || [], po: po.data || [] });
   };
   useEffect(() => { if (sp.get('q')) { setQ(sp.get('q')); run(sp.get('q')); } }, [sp]);
