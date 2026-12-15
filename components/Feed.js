@@ -39,11 +39,15 @@ export default function Feed({ me, communityId, canPost = true }) {
   const load = useCallback(async () => {
     setLoading(true);
     let q = supabase.from('posts').select(POST_SELECT).eq('is_removed', false).order('created_at', { ascending: false }).limit(limit);
+    // Posts za community zinaonekana ndani ya community husika tu; home feed inaonyesha posts zisizo za community.
     if (communityId) q = q.eq('community_id', communityId);
-    else if (tab === 'following') {
-      const { data: f } = await supabase.from('follows').select('following_id').eq('follower_id', me.id);
-      q = q.in('author_id', [me.id, ...(f || []).map(x => x.following_id)]);
-    } else if (tab !== 'all') q = q.eq('type', tab);
+    else {
+      q = q.is('community_id', null);
+      if (tab === 'following') {
+        const { data: f } = await supabase.from('follows').select('following_id').eq('follower_id', me.id);
+        q = q.in('author_id', [me.id, ...(f || []).map(x => x.following_id)]);
+      } else if (tab !== 'all') q = q.eq('type', tab);
+    }
     const { data, error } = await q;
     if (error) setErr(error.message);
     setPosts(data || []);
